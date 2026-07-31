@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Para Valentina ❤️</title>
+  <title>Una historia para ti ❤️</title>
   
-  <!-- GSAP para animaciones fluidas -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 
   <style>
@@ -16,36 +15,50 @@
     }
 
     body {
-      background-color: #0f172a; /* Fondo oscuro estilo la imagen */
+      background-color: #0f172a;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      overflow: hidden;
+      overflow-x: hidden;
       color: #ffffff;
     }
 
-    .container {
+    /* --- SECCIONES / ESCENAS --- */
+    .scene {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 1s ease, transform 1s ease;
+      padding: 20px;
+    }
+
+    .hidden-scene {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.95);
+    }
+
+    /* ESCENA 1 */
+    .flower-container {
       position: relative;
+      width: 100%;
+      max-width: 450px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      width: 100%;
-      max-width: 500px;
-      padding: 20px;
     }
 
     svg {
       width: 100%;
       height: auto;
-      max-width: 400px;
     }
 
-    /* Animación de dibujado del trazo usando CSS dasharray/dashoffset */
-    .stem, .leaf-outline {
+    .stem {
       fill: none;
       stroke-linecap: round;
       stroke-linejoin: round;
@@ -53,17 +66,21 @@
       stroke-dashoffset: 1000;
     }
 
-    /* Estilos de las flores y hojas */
     .leaf {
       fill: #4ade80;
       opacity: 0;
-      transform-origin: center;
+      cursor: pointer;
+      transition: fill 0.3s, transform 0.3s;
+    }
+
+    .leaf:hover {
+      fill: #86efac;
+      filter: drop-shadow(0 0 8px #4ade80);
     }
 
     .petal {
       fill: #f472b6;
       opacity: 0;
-      transform-origin: center;
     }
 
     .petal-center {
@@ -71,95 +88,255 @@
       opacity: 0;
     }
 
-    /* Mensaje central opcional */
-    .message {
-      margin-top: 20px;
-      font-size: 1.4rem;
-      font-weight: 500;
-      letter-spacing: 1px;
+    /* CONTROLES ESCENA 1 */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    .hint-text {
+      font-size: 0.95rem;
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      border: none;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 25px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 6px 20px rgba(236, 72, 153, 0.6);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* MODAL DE FOTO (ZOOM AL TOCAR HOJA) */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
       opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-card {
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 20px;
+      max-width: 320px;
+      width: 90%;
       text-align: center;
+      transform: scale(0.7);
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+
+    .modal-overlay.active .modal-card {
+      transform: scale(1);
+    }
+
+    .modal-card img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .modal-card p {
+      color: #e2e8f0;
+      font-size: 0.95rem;
+      margin-bottom: 15px;
+    }
+
+    /* ESCENA 2: PAISAJE DE CONTINUACIÓN */
+    #scene2 {
+      background: linear-gradient(to bottom, #020617, #1e1b4b, #311042);
+    }
+
+    .landscape-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 30px;
+      border-radius: 20px;
+      text-align: center;
+      max-width: 500px;
+      width: 90%;
+    }
+
+    .landscape-card h2 {
       color: #f472b6;
-      text-shadow: 0 0 10px rgba(244, 114, 182, 0.4);
+      margin-bottom: 15px;
+      font-size: 1.8rem;
+    }
+
+    .landscape-card p {
+      line-height: 1.6;
+      color: #cbd5e1;
+      margin-bottom: 20px;
     }
   </style>
 </head>
 <body>
 
-  <div class="container">
-    <svg viewBox="0 0 400 350">
-      <g id="illustration">
-        <!-- Tallos principales (Lado Izquierdo) -->
-        <path id="stem-left" class="stem" stroke="#22c55e" stroke-width="3" 
-              d="M 200 280 C 170 260, 90 220, 80 140 C 75 100, 110 60, 140 50" />
-        
-        <!-- Tallos principales (Lado Derecho) -->
-        <path id="stem-right" class="stem" stroke="#22c55e" stroke-width="3" 
-              d="M 200 280 C 230 260, 310 220, 320 140 C 325 100, 290 60, 260 50" />
+  <section class="scene" id="scene1">
+    <div class="flower-container">
+      <svg viewBox="0 0 400 350" id="flower-svg">
+        <g id="illustration">
+          <path class="stem" stroke="#22c55e" stroke-width="3" d="M 200 280 C 170 260, 90 220, 80 140 C 75 100, 110 60, 140 50" />
+          <path class="stem" stroke="#22c55e" stroke-width="3" d="M 200 280 C 230 260, 310 220, 320 140 C 325 100, 290 60, 260 50" />
+          <path class="stem" stroke="#22c55e" stroke-width="2" d="M 160 235 C 130 210, 100 180, 110 160" />
+          <path class="stem" stroke="#22c55e" stroke-width="2" d="M 240 235 C 270 210, 300 180, 290 160" />
 
-        <!-- Ramificaciones secundarias -->
-        <path id="branch-left" class="stem" stroke="#22c55e" stroke-width="2" 
-              d="M 160 235 C 130 210, 100 180, 110 160" />
-        <path id="branch-right" class="stem" stroke="#22c55e" stroke-width="2" 
-              d="M 240 235 C 270 210, 300 180, 290 160" />
+          <path class="leaf" data-img="https://picsum.photos/300/300?random=1" data-text="Tu sonrisa siempre ilumina mis días ❤️" d="M 120 200 C 100 190, 90 210, 120 220 C 130 210, 130 195, 120 200 Z" />
+          <path class="leaf" data-img="https://picsum.photos/300/300?random=2" data-text="Cada momento a tu lado es mi favorito ✨" d="M 85 145 C 65 140, 65 160, 85 165 C 95 155, 95 145, 85 145 Z" />
+          <path class="leaf" data-img="https://picsum.photos/300/300?random=3" data-text="Me encantas tal y como eres 🌸" d="M 105 110 C 85 95, 80 115, 105 125 C 115 115, 115 100, 105 110 Z" />
+          <path class="leaf" data-img="https://picsum.photos/300/300?random=4" data-text="Gracias por estar en mi vida 💕" d="M 280 200 C 300 190, 310 210, 280 220 C 270 210, 270 195, 280 200 Z" />
+          <path class="leaf" data-img="https://picsum.photos/300/300?random=5" data-text="Eres mi lugar seguro 🏡" d="M 315 145 C 335 140, 335 160, 315 165 C 305 155, 305 145, 315 145 Z" />
+          <path class="leaf" data-img="https://picsum.photos/300/300?random=6" data-text="Por mil momentos más juntos 🥂" d="M 295 110 C 315 95, 320 115, 295 125 C 285 115, 285 100, 295 110 Z" />
 
-        <!-- Hojas (Lado Izquierdo) -->
-        <path class="leaf" d="M 120 200 C 100 190, 90 210, 120 220 C 130 210, 130 195, 120 200 Z" />
-        <path class="leaf" d="M 85 145 C 65 140, 65 160, 85 165 C 95 155, 95 145, 85 145 Z" />
-        <path class="leaf" d="M 105 110 C 85 95, 80 115, 105 125 C 115 115, 115 100, 105 110 Z" />
-
-        <!-- Hojas (Lado Derecho) -->
-        <path class="leaf" d="M 280 200 C 300 190, 310 210, 280 220 C 270 210, 270 195, 280 200 Z" />
-        <path class="leaf" d="M 315 145 C 335 140, 335 160, 315 165 C 305 155, 305 145, 315 145 Z" />
-        <path class="leaf" d="M 295 110 C 315 95, 320 115, 295 125 C 285 115, 285 100, 295 110 Z" />
-
-        <!-- Flor Izquierda -->
-        <g id="flower-left">
-          <path class="petal" d="M 140 50 C 120 30, 130 10, 145 25 C 150 10, 165 20, 160 35 C 170 35, 165 55, 140 50 Z" />
-          <circle class="petal-center" cx="147" cy="38" r="4" />
+          <g>
+            <path class="petal" d="M 140 50 C 120 30, 130 10, 145 25 C 150 10, 165 20, 160 35 C 170 35, 165 55, 140 50 Z" />
+            <circle class="petal-center" cx="147" cy="38" r="4" />
+          </g>
+          <g>
+            <path class="petal" d="M 260 50 C 280 30, 270 10, 255 25 C 250 10, 235 20, 240 35 C 230 35, 235 55, 260 50 Z" />
+            <circle class="petal-center" cx="253" cy="38" r="4" />
+          </g>
         </g>
+      </svg>
+    </div>
 
-        <!-- Flor Derecha -->
-        <g id="flower-right">
-          <path class="petal" d="M 260 50 C 280 30, 270 10, 255 25 C 250 10, 235 20, 240 35 C 230 35, 235 55, 260 50 Z" />
-          <circle class="petal-center" cx="253" cy="38" r="4" />
-        </g>
-      </g>
-    </svg>
+    <div class="controls">
+      <p class="hint-text">🌿 Toca las hojas para descubrir fotos</p>
+      
+      <button class="btn" id="audioBtn">
+        🔊 Escuchar un mensaje
+      </button>
+      
+      <audio id="myAudio" src="mi_nota_de_voz.mp3"></audio>
 
-    <div class="message" id="text">Para la persona más especial ❤️</div>
+      <button class="btn btn-secondary" id="nextSceneBtn" style="margin-top: 10px;">
+        Continuar nuestra historia ➔
+      </button>
+    </div>
+  </section>
+
+  <section class="scene hidden-scene" id="scene2">
+    <div class="landscape-card">
+      <h2>Nuestra Historia Continúa ✨</h2>
+      <p>
+        Igual que estas flores crecen poco a poco, lo nuestro se construye día con día.
+        Gracias por acompañarme en cada paso de este camino.
+      </p>
+      <button class="btn btn-secondary" onclick="goToScene(1)">
+        ⬅ Volver al inicio
+      </button>
+    </div>
+  </section>
+
+  <div class="modal-overlay" id="photoModal">
+    <div class="modal-card">
+      <img id="modalImg" src="" alt="Foto especial" />
+      <p id="modalText"></p>
+      <button class="btn" id="closeModal">Cerrar</button>
+    </div>
   </div>
 
   <script>
-    // Línea de tiempo de animación usando GSAP
+    // --- ANIMACIÓN DE CRECIMIENTO CON GSAP ---
     const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
 
-    // 1. Crecimiento de las ramas / tallos
-    tl.to(".stem", {
-      strokeDashoffset: 0,
-      duration: 2.5,
-      stagger: 0.3
-    })
-    // 2. Aparición progresiva de las hojas
-    .to(".leaf", {
-      opacity: 1,
-      scale: 1,
-      duration: 0.8,
-      stagger: 0.15
-    }, "-=1.0")
-    // 3. Florecimiento (aparición de pétalos y centros)
-    .to(".petal, .petal-center", {
-      opacity: 1,
-      scale: 1,
-      duration: 1,
-      stagger: 0.1
-    }, "-=0.3")
-    // 4. Aparición del mensaje
-    .to("#text", {
-      opacity: 1,
-      y: -10,
-      duration: 1.2
-    }, "-=0.5");
+    tl.to(".stem", { strokeDashoffset: 0, duration: 2, stagger: 0.2 })
+      .to(".leaf", { opacity: 1, duration: 0.6, stagger: 0.1 }, "-=0.8")
+      .to(".petal, .petal-center", { opacity: 1, duration: 0.8, stagger: 0.1 }, "-=0.2");
+
+    // --- INTERACCIÓN DE HOJAS (ZOOM + MODAL DE FOTO) ---
+    const modal = document.getElementById("photoModal");
+    const modalImg = document.getElementById("modalImg");
+    const modalText = document.getElementById("modalText");
+    const closeModal = document.getElementById("closeModal");
+
+    document.querySelectorAll(".leaf").forEach(leaf => {
+      leaf.addEventListener("click", () => {
+        const imgSrc = leaf.getAttribute("data-img");
+        const text = leaf.getAttribute("data-text");
+
+        modalImg.src = imgSrc;
+        modalText.innerText = text;
+        modal.classList.add("active");
+      });
+    });
+
+    closeModal.addEventListener("click", () => {
+      modal.classList.remove("active");
+    });
+
+    // --- CONTROL DE AUDIO ---
+    const audioBtn = document.getElementById("audioBtn");
+    const audio = document.getElementById("myAudio");
+
+    audioBtn.addEventListener("click", () => {
+      if (audio.paused) {
+        audio.play();
+        audioBtn.innerHTML = "⏸ Pausar mensaje";
+      } else {
+        audio.pause();
+        audioBtn.innerHTML = "🔊 Escuchar un mensaje";
+      }
+    });
+
+    // --- CAMBIO DE ESCENA / PAISAJE ---
+    const scene1 = document.getElementById("scene1");
+    const scene2 = document.getElementById("scene2");
+    const nextSceneBtn = document.getElementById("nextSceneBtn");
+
+    function goToScene(sceneNumber) {
+      if (sceneNumber === 2) {
+        scene1.classList.add("hidden-scene");
+        scene2.classList.remove("hidden-scene");
+      } else {
+        scene2.classList.add("hidden-scene");
+        scene1.classList.remove("hidden-scene");
+      }
+    }
+
+    nextSceneBtn.addEventListener("click", () => goToScene(2));
   </script>
 </body>
-</html>
+            </html>
+        
