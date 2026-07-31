@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Valentina ❤️</title>
+  
+  <!-- GSAP para animaciones fluidas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #0f172a; /* Fondo oscuro estilo la imagen */
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow: hidden;
+      color: #ffffff;
+    }
+
+    .container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 500px;
+      padding: 20px;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      max-width: 400px;
+    }
+
+    /* Animación de dibujado del trazo usando CSS dasharray/dashoffset */
+    .stem, .leaf-outline {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+    }
+
+    /* Estilos de las flores y hojas */
+    .leaf {
+      fill: #4ade80;
+      opacity: 0;
+      transform-origin: center;
+    }
+
+    .petal {
+      fill: #f472b6;
+      opacity: 0;
+      transform-origin: center;
+    }
+
+    .petal-center {
+      fill: #fef08a;
+      opacity: 0;
+    }
+
+    /* Mensaje central opcional */
+    .message {
+      margin-top: 20px;
+      font-size: 1.4rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+      opacity: 0;
+      text-align: center;
+      color: #f472b6;
+      text-shadow: 0 0 10px rgba(244, 114, 182, 0.4);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <svg viewBox="0 0 400 350">
+      <g id="illustration">
+        <!-- Tallos principales (Lado Izquierdo) -->
+        <path id="stem-left" class="stem" stroke="#22c55e" stroke-width="3" 
+              d="M 200 280 C 170 260, 90 220, 80 140 C 75 100, 110 60, 140 50" />
+        
+        <!-- Tallos principales (Lado Derecho) -->
+        <path id="stem-right" class="stem" stroke="#22c55e" stroke-width="3" 
+              d="M 200 280 C 230 260, 310 220, 320 140 C 325 100, 290 60, 260 50" />
+
+        <!-- Ramificaciones secundarias -->
+        <path id="branch-left" class="stem" stroke="#22c55e" stroke-width="2" 
+              d="M 160 235 C 130 210, 100 180, 110 160" />
+        <path id="branch-right" class="stem" stroke="#22c55e" stroke-width="2" 
+              d="M 240 235 C 270 210, 300 180, 290 160" />
+
+        <!-- Hojas (Lado Izquierdo) -->
+        <path class="leaf" d="M 120 200 C 100 190, 90 210, 120 220 C 130 210, 130 195, 120 200 Z" />
+        <path class="leaf" d="M 85 145 C 65 140, 65 160, 85 165 C 95 155, 95 145, 85 145 Z" />
+        <path class="leaf" d="M 105 110 C 85 95, 80 115, 105 125 C 115 115, 115 100, 105 110 Z" />
+
+        <!-- Hojas (Lado Derecho) -->
+        <path class="leaf" d="M 280 200 C 300 190, 310 210, 280 220 C 270 210, 270 195, 280 200 Z" />
+        <path class="leaf" d="M 315 145 C 335 140, 335 160, 315 165 C 305 155, 305 145, 315 145 Z" />
+        <path class="leaf" d="M 295 110 C 315 95, 320 115, 295 125 C 285 115, 285 100, 295 110 Z" />
+
+        <!-- Flor Izquierda -->
+        <g id="flower-left">
+          <path class="petal" d="M 140 50 C 120 30, 130 10, 145 25 C 150 10, 165 20, 160 35 C 170 35, 165 55, 140 50 Z" />
+          <circle class="petal-center" cx="147" cy="38" r="4" />
+        </g>
+
+        <!-- Flor Derecha -->
+        <g id="flower-right">
+          <path class="petal" d="M 260 50 C 280 30, 270 10, 255 25 C 250 10, 235 20, 240 35 C 230 35, 235 55, 260 50 Z" />
+          <circle class="petal-center" cx="253" cy="38" r="4" />
+        </g>
+      </g>
+    </svg>
+
+    <div class="message" id="text">Para la persona más especial ❤️</div>
+  </div>
+
+  <script>
+    // Línea de tiempo de animación usando GSAP
+    const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+
+    // 1. Crecimiento de las ramas / tallos
+    tl.to(".stem", {
+      strokeDashoffset: 0,
+      duration: 2.5,
+      stagger: 0.3
+    })
+    // 2. Aparición progresiva de las hojas
+    .to(".leaf", {
+      opacity: 1,
+      scale: 1,
+      duration: 0.8,
+      stagger: 0.15
+    }, "-=1.0")
+    // 3. Florecimiento (aparición de pétalos y centros)
+    .to(".petal, .petal-center", {
+      opacity: 1,
+      scale: 1,
+      duration: 1,
+      stagger: 0.1
+    }, "-=0.3")
+    // 4. Aparición del mensaje
+    .to("#text", {
+      opacity: 1,
+      y: -10,
+      duration: 1.2
+    }, "-=0.5");
+  </script>
+</body>
+</html>
